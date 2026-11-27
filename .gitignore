@@ -1,0 +1,14 @@
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Raw dataset CSVs (large ~250MB files; keep locally for training, not needed on GitHub Pages)
+# Uncomment if you don't want to push the raw Kaggle CSVs to GitHub:
+steam_store_games/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SteamPulse ML — Recomendador de Jogos da Steam</title>
+  <meta name="description" content="Sistema de recomendação de jogos da Steam com Machine Learning multi-modal (Tags, História NLP, Gêneros, Desenvolvedora e Perfil) rodando 100% estático no GitHub Pages." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#g1)" />
+            <circle cx="9" cy="14" r="2.75" stroke="#0b111a" stroke-width="2" />
+            <circle cx="15.5" cy="9.5" r="2.25" fill="#0b111a" />
+            <path d="M11.2 12.6L14 10.6" stroke="#0b111a" stroke-width="2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="g1" x1="2" y1="2" x2="22" y2="22">
+                <stop stop-color="#66c0f4" />
+                <stop offset="1" stop-color="#2a7fff" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>SteamPulse</strong><span class="brand-badge">ML</span>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Navegação principal">
+        <button class="nav-tab active" data-view="recommender" role="tab" aria-selected="true">
+          Recomendador
+        </button>
+        <button class="nav-tab" data-view="analytics" role="tab" aria-selected="false">
+          Análise &amp; Modelo ML
+        </button>
+      </nav>
+
+      <div class="topbar-meta" id="catalog-pill">
+        <span class="pulse-dot"></span>
+        <span id="catalog-status">Carregando catálogo...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content" id="top">
+    <!-- ==================== VIEW 1: RECOMMENDER ==================== -->
+    <section id="view-recommender" class="view-section active">
+      <!-- Hero & Search -->
+      <div class="hero-block">
+        <div class="hero-copy">
+          <p class="eyebrow">Machine Learning Multi-Modal • 26.800+ Jogos da Steam</p>
+          <h1>Escolha um jogo.<br />Descubra sua próxima obsessão.</h1>
+          <p class="hero-sub">
+            Recomendações explicáveis combinando <strong>Tags Ponderadas</strong>,
+            <strong>História &amp; Descrição (NLP + LSA)</strong>, <strong>Gênero &amp; Modo</strong>,
+            <strong>Desenvolvedora</strong> e <strong>Perfil</strong> — ajuste os pesos em tempo real.
+          </p>
+        </div>
+
+        <div class="search-shell">
+          <div class="search-box-wrap">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20L16.2 16.2" stroke-linecap="round" />
+            </svg>
+            <input
+              type="text"
+              id="game-search"
+              class="search-input"
+              placeholder="Busque entre 26.837 jogos (ex: The Witcher 3, Hollow Knight, Portal 2, Stardew Valley)..."
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Buscar jogo da Steam"
+              aria-autocomplete="list"
+              aria-controls="search-dropdown"
+            />
+            <kbd class="search-kbd" title="Atalho para buscar">/</kbd>
+            <button id="search-clear" class="search-clear hidden" type="button" aria-label="Limpar busca">×</button>
+            <div id="search-dropdown" class="search-dropdown hidden" role="listbox"></div>
+          </div>
+
+          <div class="hero-actions">
+            <button id="btn-random" class="btn btn-secondary" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16 3 21 3 21 8" />
+                <line x1="4" y1="20" x2="21" y2="3" />
+                <polyline points="21 16 21 21 16 21" />
+                <line x1="15" y1="15" x2="21" y2="21" />
+                <line x1="4" y1="4" x2="9" y2="9" />
+              </svg>
+              Surpreenda-me
+            </button>
+            <span class="hero-hint" id="blend-hint">
+              Dica: clique em <strong>+ Misturar</strong> em qualquer jogo para combinar 2 ou 3 referências.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Starter Showcase (when no game selected, or compactable strip) -->
+      <section id="starter-section" class="starter-section">
+        <div class="section-header">
+          <div>
+            <h2>Jogos icônicos para começar</h2>
+            <p class="section-sub">Clique em qualquer título para explorar o grafo de similaridade do modelo</p>
+          </div>
+          <div class="genre-quick-pills" id="starter-genre-pills">
+            <button class="pill active" data-starter-filter="all">Todos</button>
+            <button class="pill" data-starter-filter="RPG">RPG</button>
+            <button class="pill" data-starter-filter="Action">Ação</button>
+            <button class="pill" data-starter-filter="Indie">Indie</button>
+            <button class="pill" data-starter-filter="Strategy">Estratégia</button>
+            <button class="pill" data-starter-filter="Simulation">Simulação</button>
+          </div>
+        </div>
+        <div id="starter-grid" class="starter-grid"></div>
+      </section>
+
+      <!-- Active Workspace: Selected Seed(s) + ML Tuning + Recommendations -->
+      <section id="results-workspace" class="results-workspace hidden">
+        <!-- Seed / Blend Banner -->
+        <div id="seed-panel" class="seed-panel"></div>
+
+        <!-- ML Control Bar & Interactive Sliders -->
+        <div class="ml-controls-card">
+          <div class="ml-controls-top">
+            <div class="mode-switcher" role="group" aria-label="Modo de descoberta">
+              <button class="mode-btn active" data-mode="balanced" title="Combina similaridade ML com qualidade e credibilidade SteamDB">
+                Equilibrado
+              </button>
+              <button class="mode-btn" data-mode="gems" title="Prioriza jogos bem avaliados com menos reviews (indies e joias escondidas)">
+                ✦ Joias Escondidas
+              </button>
+              <button class="mode-btn" data-mode="pure" title="100% similaridade de conteúdo ML sem viés de popularidade">
+                Similaridade Pura
+              </button>
+            </div>
+
+            <div class="controls-right-actions">
+              <button id="toggle-weights-btn" class="btn btn-ghost btn-sm" type="button" aria-expanded="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+                  <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+                  <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" />
+                  <line x1="17" y1="16" x2="23" y2="16" />
+                </svg>
+                Ajustar Pesos ML
+              </button>
+              <button id="btn-back-featured" class="btn btn-ghost btn-sm" type="button">
+                Ver Destaques
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Weights + Filters Drawer -->
+          <div id="weights-drawer" class="weights-drawer hidden">
+            <div class="drawer-preset-row">
+              <span class="drawer-label">Perfis rápidos:</span>
+              <button class="chip-btn" data-preset="default">Padrão ML</button>
+              <button class="chip-btn" data-preset="story">Foco em História (NLP)</button>
+              <button class="chip-btn" data-preset="tags">Foco em Mecânica &amp; Tags</button>
+              <button class="chip-btn" data-preset="studio">Foco em Estúdio / Dev</button>
+            </div>
+
+            <div class="sliders-grid">
+              <label class="slider-item">
+                <div class="slider-head">
+                  <span class="sig-dot sig-tags"></span>
+                  <span>Tags da Comunidade</span>
+                  <strong class="mono" id="val-tags">42%</strong>
+                </div>
+                <input type="range" min="0" max="100" value="42" data-weight="tags" />
+              </label>
+
+              <label class="slider-item">
+                <div class="slider-head">
+                  <span class="sig-dot sig-story"></span>
+                  <span>História &amp; Descrição (NLP)</span>
+                  <strong class="mono" id="val-story">26%</strong>
+                </div>
+                <input type="range" min="0" max="100" value="26" data-weight="story" />
+              </label>
+
+              <label class="slider-item">
+                <div class="slider-head">
+                  <span class="sig-dot sig-type"></span>
+                  <span>Gênero &amp; Modo de Jogo</span>
+                  <strong class="mono" id="val-type">14%</strong>
+                </div>
+                <input type="range" min="0" max="100" value="14" data-weight="type" />
+              </label>
+
+              <label class="slider-item">
+                <div class="slider-head">
+                  <span class="sig-dot sig-dev"></span>
+                  <span>Desenvolvedora &amp; Publisher</span>
+                  <strong class="mono" id="val-dev">10%</strong>
+                </div>
+                <input type="range" min="0" max="100" value="10" data-weight="dev" />
+              </label>
+
+              <label class="slider-item">
+                <div class="slider-head">
+                  <span class="sig-dot sig-meta"></span>
+                  <span>Era, Preço &amp; Escala</span>
+                  <strong class="mono" id="val-meta">8%</strong>
+                </div>
+                <input type="range" min="0" max="100" value="8" data-weight="meta" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Inline Compact Filters Row -->
+          <div class="filters-row">
+            <label class="filter-field">
+              <span>Preço</span>
+              <select id="filter-price">
+                <option value="any">Qualquer preço</option>
+                <option value="free">Grátis (Free to Play)</option>
+                <option value="10">Até £10</option>
+                <option value="20">Até £20</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Plataforma</span>
+              <select id="filter-platform">
+                <option value="0">Todas</option>
+                <option value="1">Windows</option>
+                <option value="2">macOS</option>
+                <option value="4">Linux</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Avaliação mínima</span>
+              <select id="filter-rating">
+                <option value="0">Qualquer</option>
+                <option value="70">70%+ Positivas</option>
+                <option value="80">80%+ Muito Positivas</option>
+                <option value="88">88%+ Excelentes</option>
+              </select>
+            </label>
+
+            <label class="filter-toggle">
+              <input type="checkbox" id="filter-diff-dev" />
+              <span>Explorar outros estúdios</span>
+            </label>
+
+            <div class="results-counter" id="results-counter"></div>
+          </div>
+        </div>
+
+        <!-- Legend for Explainable AI Bar -->
+        <div class="xai-legend">
+          <span class="xai-legend-title">Composição do Match ML:</span>
+          <span><i class="sig-dot sig-tags"></i>Tags</span>
+          <span><i class="sig-dot sig-story"></i>História (NLP)</span>
+          <span><i class="sig-dot sig-type"></i>Gênero/Modo</span>
+          <span><i class="sig-dot sig-dev"></i>Estúdio</span>
+          <span><i class="sig-dot sig-meta"></i>Era/Perfil</span>
+        </div>
+
+        <!-- Recommendations Grid -->
+        <div id="recs-grid" class="recs-grid"></div>
+        <div id="recs-empty" class="empty-state hidden">
+          <p>Nenhum candidato atende aos filtros atuais. Tente relaxar o filtro de preço, plataforma ou avaliação.</p>
+          <button id="btn-reset-filters" class="btn btn-secondary btn-sm" type="button">Limpar filtros</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: ANALYTICS & MODEL ==================== -->
+    <section id="view-analytics" class="view-section hidden">
+      <div class="analytics-header">
+        <p class="eyebrow">Ciência de Dados &amp; Arquitetura</p>
+        <h1>Análise do Dataset Steam &amp; Performance do Modelo ML</h1>
+        <p class="hero-sub">
+          Métricas reais extraídas do conjunto de dados da Steam Store (1997–2019) e resultados do benchmark
+          de ablação comparando modelos isolados vs. o Ensemble Multi-Modal.
+        </p>
+      </div>
+
+      <div id="kpi-grid" class="kpi-grid"></div>
+
+      <!-- Architecture Pipeline Summary -->
+      <div class="analytics-card">
+        <h2>Arquitetura do Modelo Multi-Modal (5 Espaços Vetoriais)</h2>
+        <div class="pipeline-grid">
+          <div class="pipe-step">
+            <span class="pipe-badge sig-tags-bg">42% • Tags</span>
+            <h3>SteamSpy Hellinger TF-IDF + LSA</h3>
+            <p>Transforma votos comunitários em 371 tags com normalização Hellinger (<code>√(v / Σv)</code>) imune à escala AAA vs. Indie, ponderada por IDF e fundida com TruncatedSVD (80D).</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-badge sig-story-bg">26% • História NLP</span>
+            <h3>Descrições TF-IDF (1-2 gramas) + 192D LSA</h3>
+            <p>Limpeza de HTML/BBCode nas sinopses e <code>about_the_game</code>, vetorização de 35.000 n-gramas + decomposição semântica latente (LSA) para capturar temas e sinônimos de enredo.</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-badge sig-type-bg">14% • Gênero &amp; Modo</span>
+            <h3>Taxonomia Oficial Filtrada</h3>
+            <p>Combina gêneros oficiais com modos de gameplay reais (Single-player, Co-op, VR, Split-Screen), eliminando ruído de badges da loja como Trading Cards e Steam Cloud.</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-badge sig-dev-bg">10% • Estúdio</span>
+            <h3>Linhagem de Dev &amp; Publisher</h3>
+            <p>Remove estúdios apenas de port (ex: <em>Aspyr (Mac)</em>, <em>Feral Interactive (Linux)</em>) e normaliza sufixos corporativos para evitar falsas conexões entre jogos distintos.</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-badge sig-meta-bg">8% • Perfil &amp; Qualidade</span>
+            <h3>Kernel RBF + Calibração SteamDB</h3>
+            <p>Similaridade RBF sobre ano, faixa de preço, tempo mediano de jogo e porte; calibração Bayesiana (Wilson/SteamDB) evita que jogos obscuros de 2 reviews dominem o topo.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ablation Study Table -->
+      <div class="analytics-card">
+        <div class="card-head-row">
+          <div>
+            <h2>Benchmark de Ablação (Avaliação Offline Title-Blind)</h2>
+            <p class="card-sub" id="ablation-subtitle"></p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ablation-table" id="ablation-table">
+            <thead>
+              <tr>
+                <th>Modelo Avaliado</th>
+                <th class="num" title="Acerto de outro jogo da mesma franquia no Top-5 (sem usar o título como feature!)">Franquia Hit@5</th>
+                <th class="num" title="Acerto de outro jogo da mesma franquia no Top-10">Franquia Hit@10</th>
+                <th class="num" title="Mean Reciprocal Rank no Top-10">MRR@10</th>
+                <th class="num" title="Similaridade Jaccard média dos gêneros recomendados">Consist. Gênero</th>
+                <th class="num" title="Fidelidade média de cosseno nas tags">Fidelidade Tags</th>
+                <th class="num" title="Avaliação Bayesiana SteamDB média dos recomendados">Qualidade Média</th>
+                <th class="num" title="Percentual do catálogo de 26.8k jogos recomendado">Cobertura</th>
+              </tr>
+            </thead>
+            <tbody id="ablation-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Dataset Charts Grid -->
+      <div class="charts-grid">
+        <div class="analytics-card">
+          <h2>Explosão de Lançamentos na Steam (2004–2019)</h2>
+          <p class="card-sub">Quantidade de jogos lançados por ano no dataset</p>
+          <div id="chart-years" class="bar-chart-vertical"></div>
+        </div>
+
+        <div class="analytics-card">
+          <h2>Top 10 Gêneros no Catálogo</h2>
+          <p class="card-sub">Indie domina mais de 71% do catálogo</p>
+          <div id="chart-genres" class="bar-chart-horizontal"></div>
+        </div>
+
+        <div class="analytics-card">
+          <h2>Top 12 Tags da Comunidade (SteamSpy)</h2>
+          <p class="card-sub">Frequência de jogos com votos na tag</p>
+          <div id="chart-tags" class="bar-chart-horizontal"></div>
+        </div>
+
+        <div class="analytics-card">
+          <h2>Distribuição de Preço &amp; Avaliação SteamDB</h2>
+          <p class="card-sub">Perfil comercial e qualidade bayesiana</p>
+          <div id="chart-distributions" class="dist-split"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>SteamPulse ML • Recomendador Estático para GitHub Pages</span>
+      <span>Dataset: Steam Store Games (26.8k jogos) • 64 shards sob demanda • Zero backend</span>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

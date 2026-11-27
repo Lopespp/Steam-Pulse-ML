@@ -1,0 +1,298 @@
+{
+  "dataset": {
+    "raw_entries": 27075,
+    "software_removed": 238,
+    "total_games": 26837,
+    "unique_developers": 17556,
+    "unique_publishers": 14059,
+    "unique_tags": 371,
+    "avg_tags_per_game": 7.69,
+    "year_min": 1997,
+    "year_max": 2019,
+    "free_games": 2474,
+    "median_price_paid": 4.79,
+    "games_by_year": [
+      [
+        2004,
+        6
+      ],
+      [
+        2005,
+        6
+      ],
+      [
+        2006,
+        48
+      ],
+      [
+        2007,
+        93
+      ],
+      [
+        2008,
+        145
+      ],
+      [
+        2009,
+        305
+      ],
+      [
+        2010,
+        238
+      ],
+      [
+        2011,
+        239
+      ],
+      [
+        2012,
+        316
+      ],
+      [
+        2013,
+        413
+      ],
+      [
+        2014,
+        1536
+      ],
+      [
+        2015,
+        2574
+      ],
+      [
+        2016,
+        4310
+      ],
+      [
+        2017,
+        6300
+      ],
+      [
+        2018,
+        8097
+      ],
+      [
+        2019,
+        2197
+      ]
+    ],
+    "top_genres": [
+      [
+        "Indie",
+        19421
+      ],
+      [
+        "Action",
+        11903
+      ],
+      [
+        "Casual",
+        10210
+      ],
+      [
+        "Adventure",
+        10032
+      ],
+      [
+        "Strategy",
+        5247
+      ],
+      [
+        "Simulation",
+        5194
+      ],
+      [
+        "RPG",
+        4311
+      ],
+      [
+        "Free to Play",
+        1669
+      ],
+      [
+        "Sports",
+        1322
+      ],
+      [
+        "Racing",
+        1024
+      ],
+      [
+        "Violent",
+        843
+      ],
+      [
+        "Massively Multiplayer",
+        723
+      ]
+    ],
+    "top_tags": [
+      [
+        "Indie",
+        20256
+      ],
+      [
+        "Action",
+        12667
+      ],
+      [
+        "Adventure",
+        11224
+      ],
+      [
+        "Casual",
+        11126
+      ],
+      [
+        "Singleplayer",
+        6542
+      ],
+      [
+        "Strategy",
+        5809
+      ],
+      [
+        "Simulation",
+        5692
+      ],
+      [
+        "RPG",
+        4695
+      ],
+      [
+        "Early Access",
+        3559
+      ],
+      [
+        "Puzzle",
+        3222
+      ],
+      [
+        "2D",
+        3207
+      ],
+      [
+        "Great Soundtrack",
+        3135
+      ],
+      [
+        "Multiplayer",
+        2912
+      ],
+      [
+        "Atmospheric",
+        2863
+      ],
+      [
+        "VR",
+        2677
+      ]
+    ],
+    "price_buckets": {
+      "Grátis": 2474,
+      "Até £5": 13247,
+      "£5 – £15": 9187,
+      "£15 – £30": 1632,
+      "Acima de £30": 297
+    },
+    "rating_buckets": {
+      "Extremamente Positivas (90%+)": 1614,
+      "Muito Positivas (75–85%)": 5111,
+      "Positivas (60–75%)": 10195,
+      "Neutras (45–60%)": 6852,
+      "Negativas (<45%)": 3065
+    }
+  },
+  "model": {
+    "default_weights": {
+      "tags": 0.42,
+      "story": 0.26,
+      "type": 0.14,
+      "dev": 0.1,
+      "meta": 0.08
+    },
+    "candidates_per_game": 32,
+    "num_shards": 64,
+    "feature_stats": {
+      "tags_svd_explained_var": 0.7836,
+      "story_vocab_size": 35000,
+      "story_svd_explained_var": 0.1151,
+      "type_features": 43,
+      "dev_features": 7625
+    },
+    "evaluation": {
+      "n_franchises": 58,
+      "n_franchise_queries": 312,
+      "n_stratified_queries": 1500,
+      "ablations": [
+        {
+          "model": "Apenas Gênero & Modo",
+          "franchise_hit5": 0.1987,
+          "franchise_hit10": 0.2756,
+          "franchise_mrr10": 0.1203,
+          "genre_consistency": 0.9508,
+          "tag_fidelity": 0.4142,
+          "avg_rec_quality": 0.6464,
+          "catalog_coverage": 0.2867,
+          "intra_list_diversity": 0.5768
+        },
+        {
+          "model": "Apenas Desenvolvedora",
+          "franchise_hit5": 0.7724,
+          "franchise_hit10": 0.859,
+          "franchise_mrr10": 0.6123,
+          "genre_consistency": 0.3718,
+          "tag_fidelity": 0.2428,
+          "avg_rec_quality": 0.7229,
+          "catalog_coverage": 0.1661,
+          "intra_list_diversity": 0.7383
+        },
+        {
+          "model": "Apenas História (NLP)",
+          "franchise_hit5": 0.7949,
+          "franchise_hit10": 0.8333,
+          "franchise_mrr10": 0.7256,
+          "genre_consistency": 0.498,
+          "tag_fidelity": 0.3728,
+          "avg_rec_quality": 0.6482,
+          "catalog_coverage": 0.3659,
+          "intra_list_diversity": 0.6643
+        },
+        {
+          "model": "Apenas Tags (TF-IDF+LSA)",
+          "franchise_hit5": 0.8205,
+          "franchise_hit10": 0.8622,
+          "franchise_mrr10": 0.7595,
+          "genre_consistency": 0.7491,
+          "tag_fidelity": 0.8033,
+          "avg_rec_quality": 0.6457,
+          "catalog_coverage": 0.3841,
+          "intra_list_diversity": 0.2172
+        },
+        {
+          "model": "Ensemble Multi-Modal (Puro)",
+          "franchise_hit5": 0.9103,
+          "franchise_hit10": 0.9167,
+          "franchise_mrr10": 0.8632,
+          "genre_consistency": 0.8278,
+          "tag_fidelity": 0.7701,
+          "avg_rec_quality": 0.6424,
+          "catalog_coverage": 0.3781,
+          "intra_list_diversity": 0.2505
+        },
+        {
+          "model": "Ensemble Multi-Modal + Qualidade",
+          "franchise_hit5": 0.9071,
+          "franchise_hit10": 0.9231,
+          "franchise_mrr10": 0.8688,
+          "genre_consistency": 0.8188,
+          "tag_fidelity": 0.7664,
+          "avg_rec_quality": 0.7045,
+          "catalog_coverage": 0.351,
+          "intra_list_diversity": 0.2623
+        }
+      ]
+    }
+  }
+}
